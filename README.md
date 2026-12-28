@@ -16,6 +16,10 @@ as their own ServiceAccount.
   `talos-<version>-iscsi-spin-gvisor-hcp-v<plugin>-openstack.raw`. See
   `CLAUDE.md` for how that name is kept honest.
 - `ci/tasks/`, `ci/scripts/`: its tasks. Every task runs unprivileged.
+  Uploads go through the `nutanix-image` resource type
+  (`shortrib-labs/nutanix-image-resource`), pulled from
+  `registry.shortrib.dev` with the pipeline's own Concourse ID token, so no
+  registry credential is stored.
 - `profiles/openstack-amd64-hcp.yaml.tmpl`: the imager profile.
   `render-profile` fills in the Talos version and resolves each extension in
   `profiles/official-extensions` to the digest that version's extensions
@@ -40,7 +44,7 @@ It reads two secrets from Vault's `concourse` mount, under `platform/talos-image
 | Path | Fields | What |
 |---|---|---|
 | `github_deploy_key` | `value` | Private half of this repo's read-only deploy key |
-| `prism` | `username`, `password` | A Prism Central user that can create images |
+| `prism` | `username`, `password` | A Prism Central user that can list, create and upload images, and view clusters |
 
 ## Running a task by hand
 

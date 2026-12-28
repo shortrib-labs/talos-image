@@ -24,6 +24,27 @@ groups:
     jobs:
       - update-pipeline
 
+var_sources:
+  # This pipeline's own identity for registry.shortrib.dev: Concourse signs
+  # it an ID token (sub platform/talos-image), which zot maps to
+  # concourse:platform/talos-image. zot-config in lab.shortrib.net-clusters
+  # grants that user read on the nutanix-image resource type.
+  - name: zot
+    type: idtoken
+    config:
+      audience: [registry.shortrib.dev]
+      subject_scope: pipeline
+      expires_in: 1h
+
+resource_types:
+  - name: nutanix-image
+    type: registry-image
+    source:
+      repository: registry.shortrib.dev/shortrib-labs/nutanix-image-resource
+      tag: "0.1"
+      username: concourse
+      password: ((zot:token))
+
 resources:
   - name: source
     type: git
@@ -69,6 +90,21 @@ resources:
       # here rather than an automatic build.
       tag_filter: ^v(0\.[0-9]+\.[0-9]+)$
 
+  # The disk images this pipeline builds, as Prism holds them. Only names
+  # carrying a plugin version match, so the hand-uploaded images from before
+  # the pipeline aren't versions. Prism's certificate is self-signed
+  # (*.nutanix.local), hence insecure, the same as CAPX.
+  - name: talos-worker-image
+    type: nutanix-image
+    icon: harddisk
+    source:
+      endpoint: prism.lab.shortrib.net:9440
+      username: ((prism.username))
+      password: ((prism.password))
+      cluster: homelab
+      name_regex: ^talos-.+-hcp-v[0-9]+\.[0-9]+\.[0-9]+-openstack\.raw$
+      insecure: true
+
   - name: busybox
     type: registry-image
     icon: docker
@@ -108,8 +144,11 @@ jobs:
       - task: build-disk-image
         file: source/ci/tasks/build-disk-image.yml
         image: imager
-      - task: upload-to-prism
-        file: source/ci/tasks/upload-to-prism.yml
+      - task: describe-image
+        file: source/ci/tasks/describe-image.yml
+      - put: talos-worker-image
         params:
-          PRISM_USERNAME: ((prism.username))
-          PRISM_PASSWORD: ((prism.password))
+          file: disk-image/openstack-amd64.raw
+          name_file: image-info/name
+          content_file: image-info/content
+          description_file: image-info/description
