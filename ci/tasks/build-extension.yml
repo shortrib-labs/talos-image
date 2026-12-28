@@ -1,0 +1,24 @@
+# Packages a harbor-credential-provider release as a Talos system extension
+# tarball. `plugin` is the release as the github-release resource fetches it
+# (binary, SHA256SUMS, version); build.sh checks the binary against SHA256SUMS.
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: debian
+    tag: trixie-slim
+
+inputs:
+  - name: source
+  - name: plugin
+
+outputs:
+  - name: extension
+
+run:
+  path: bash
+  args:
+    - source/extensions/harbor-credential-provider/build.sh
+    - extension/harbor-credential-provider.tar
+    - plugin

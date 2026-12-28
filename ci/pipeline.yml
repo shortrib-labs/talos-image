@@ -1,0 +1,74 @@
+# Builds the Talos disk image our CAPX clusters boot, and uploads it to Prism.
+#
+#   fly -t shortrib set-pipeline -p talos-image -c ci/pipeline.yml
+#
+# Secrets come from Vault's concourse mount, under main/talos-image:
+#   github_deploy_key  (field value)     read-only deploy key for this repo
+#   prism              (fields username, password)  Prism Central user that
+#                                        can create images
+#
+# A new Talos v1.13 patch release, a new harbor-credential-provider release,
+# or a change to this repo builds a new image. Talos minor upgrades are a
+# deliberate edit to the imager resource's constraint.
+
+resources:
+  - name: source
+    type: git
+    icon: github
+    source:
+      uri: git@github.com:shortrib-labs/talos-image.git
+      branch: main
+      private_key: ((github_deploy_key))
+      ignore_paths: [docs/, README.md]
+
+  - name: imager
+    type: registry-image
+    icon: docker
+    check_every: 1h
+    source:
+      repository: ghcr.io/siderolabs/imager
+      semver_constraint: ">= 1.13.0, < 1.14.0"
+
+  - name: plugin
+    type: github-release
+    icon: package-down
+    check_every: 1h
+    source:
+      owner: container-registry
+      repository: harbor-workload-identity-federation
+
+  - name: busybox
+    type: registry-image
+    icon: docker
+    source:
+      repository: busybox
+      tag: 1.37.0-musl
+
+jobs:
+  - name: build-disk-image
+    serial: true
+    plan:
+      - in_parallel:
+          - get: source
+            trigger: true
+          - get: imager
+            trigger: true
+          - get: plugin
+            trigger: true
+            params:
+              globs:
+                - harbor-credential-provider-linux-amd64
+                - SHA256SUMS
+          - get: busybox
+      - task: build-extension
+        file: source/ci/tasks/build-extension.yml
+      - task: render-profile
+        file: source/ci/tasks/render-profile.yml
+      - task: build-disk-image
+        file: source/ci/tasks/build-disk-image.yml
+        image: imager
+      - task: upload-to-prism
+        file: source/ci/tasks/upload-to-prism.yml
+        params:
+          PRISM_USERNAME: ((prism.username))
+          PRISM_PASSWORD: ((prism.password))

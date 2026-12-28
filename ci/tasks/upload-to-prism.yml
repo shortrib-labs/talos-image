@@ -1,0 +1,34 @@
+# Uploads the disk image to Prism Central, named for the Talos and plugin
+# versions it carries, e.g. talos-1.13.7-iscsi-spin-gvisor-hcp-v0.3.0-openstack.raw.
+# An image of that name already in Prism is left alone.
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: alpine
+    tag: "3"
+
+inputs:
+  - name: source
+  - name: disk-image
+  - name: imager
+  - name: plugin
+
+params:
+  PRISM_ENDPOINT: prism.lab.shortrib.net:9440
+  PRISM_CLUSTER: homelab
+  PRISM_USERNAME:
+  PRISM_PASSWORD:
+
+run:
+  path: sh
+  args:
+    - -euc
+    - |
+      apk add --no-cache --quiet curl jq
+      talos=$(sed 's/^v//' imager/tag)
+      plugin=v$(sed 's/^v//' plugin/version)
+      name="talos-${talos}-iscsi-spin-gvisor-hcp-${plugin}-openstack.raw"
+      sh source/ci/scripts/upload-to-prism.sh disk-image/openstack-amd64.raw "$name" \
+        "Talos ${talos} (openstack, sd-boot) with gvisor, iscsi-tools, spin and harbor-credential-provider ${plugin}. Built by Concourse from shortrib-labs/talos-image."

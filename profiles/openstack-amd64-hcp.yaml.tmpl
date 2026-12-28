@@ -1,0 +1,19 @@
+# The disk image CAPX boots: Talos's built-in `openstack` profile with sd-boot
+# (Image Factory schematic 5f2e4b06... pins it; the built-in default is
+# dual-boot), the official extensions in profiles/official-extensions, and
+# our harbor-credential-provider extension from a local tarball.
+#
+# ci/scripts/render-profile.sh fills in the @...@ placeholders. Output is an
+# uncompressed .raw, which is what Prism imports.
+baseProfileName: openstack
+arch: amd64
+version: @TALOS_VERSION@
+input:
+  systemExtensions:
+@OFFICIAL_EXTENSIONS@
+    - tarballPath: @EXTENSION_TARBALL@
+output:
+  kind: image
+  outFormat: raw
+  imageOptions:
+    bootloader: sd-boot
