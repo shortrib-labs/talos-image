@@ -1,8 +1,9 @@
 # Builds the Talos disk image our CAPX clusters boot, and uploads it to Prism.
 #
-#   fly -t shortrib set-pipeline -p talos-image -c ci/pipeline.yml
+#   fly -t shortrib-platform set-pipeline -p talos-image -c ci/pipeline.yml
 #
-# Secrets come from Vault's concourse mount, under main/talos-image:
+# It runs under the platform team. Secrets come from Vault's concourse
+# mount, under platform/talos-image:
 #   github_deploy_key  (field value)     read-only deploy key for this repo
 #   prism              (fields username, password)  Prism Central user that
 #                                        can create images

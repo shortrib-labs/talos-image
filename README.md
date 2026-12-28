@@ -25,11 +25,15 @@ as their own ServiceAccount.
 
 ## Setting the pipeline
 
+The pipeline belongs to the `platform` team:
+
 ```sh
-fly -t shortrib set-pipeline -p talos-image -c ci/pipeline.yml
+fly -t shortrib-platform login -c https://concourse.shortrib.dev -n platform
+fly -t shortrib-platform set-pipeline -p talos-image -c ci/pipeline.yml
 ```
 
-It reads two secrets from Vault's `concourse` mount, under `main/talos-image`:
+It reads two secrets from Vault's `concourse` mount, under `platform/talos-image`
+(Concourse looks secrets up under the team's own path):
 
 | Path | Fields | What |
 |---|---|---|
@@ -43,7 +47,7 @@ release downloaded into `plugin/` (the binary, `SHA256SUMS` and a `version`
 file):
 
 ```sh
-fly -t shortrib execute -c ci/tasks/build-extension.yml \
+fly -t shortrib-platform execute -c ci/tasks/build-extension.yml \
   -i source=. -i plugin=plugin -o extension=extension
 ```
 
