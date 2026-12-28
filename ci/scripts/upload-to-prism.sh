@@ -1,9 +1,13 @@
 #!/bin/sh
 # Uploads a raw disk image to Prism Central as a DISK_IMAGE, through the v3
 # API: create the image, PUT the file to it, wait for it to be COMPLETE.
-# Skips the upload when an image of that name already exists.
 #
-#   upload-to-prism.sh <file> <image-name> <description>
+#   upload-to-prism.sh <file> <image-name> <content-hash> <description>
+#
+# The content hash goes into the image's description as "content: <hash>".
+# When an image of that name already exists, a matching hash skips the
+# upload (this build already ran) and anything else fails, because the
+# image changed in a way its name doesn't show.
 #
 # Environment: PRISM_ENDPOINT (host:port), PRISM_USERNAME, PRISM_PASSWORD,
 # PRISM_CLUSTER (the Prism Element cluster to store it on, by name).
@@ -13,7 +17,8 @@ set -eu
 
 file=$1
 name=$2
-description=$3
+content=$3
+description="$4 content: $content"
 
 api="https://${PRISM_ENDPOINT}/api/nutanix/v3"
 auth="$(mktemp)"
@@ -30,10 +35,17 @@ prism() {
 }
 
 existing=$(prism POST /images/list "$(jq -nc --arg n "$name" '{kind: "image", length: 500, filter: ("name==" + $n)}')" |
-  jq -r --arg n "$name" '[.entities[] | select(.spec.name == $n)] | length')
-if [ "$existing" -gt 0 ]; then
-  echo "image ${name} already exists in Prism; not uploading"
-  exit 0
+  jq -c --arg n "$name" '[.entities[] | select(.spec.name == $n)]')
+count=$(printf '%s' "$existing" | jq length)
+if [ "$count" -gt 0 ]; then
+  recorded=$(printf '%s' "$existing" | jq -r '.[0].spec.description // ""' | sed -n 's/.*content: \([0-9a-f]*\).*/\1/p')
+  if [ "$recorded" = "$content" ]; then
+    echo "image ${name} already in Prism with content ${content}; not uploading"
+    exit 0
+  fi
+  echo "image ${name} is already in Prism with content '${recorded:-none}', but this build is ${content}." >&2
+  echo "Something changed that the name doesn't show; update EXTENSIONS in ci/tasks/upload-to-prism.yml (see CLAUDE.md)." >&2
+  exit 1
 fi
 
 cluster_uuid=$(prism POST /clusters/list '{"kind": "cluster", "length": 100}' |
