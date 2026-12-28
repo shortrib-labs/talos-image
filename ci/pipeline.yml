@@ -11,8 +11,9 @@
 # After that first set-pipeline, the pipeline keeps itself current: the
 # set-pipeline job applies ci/pipeline.yml from main whenever it changes.
 #
-# A new Talos v1.13 patch release, a new harbor-credential-provider release,
-# or a change to this repo builds a new image. Talos minor upgrades are a
+# A new Talos v1.13 patch release, a new harbor-credential-provider 0.x
+# release, or a change to what goes into the image (image-source's paths)
+# builds a new image. Talos minor upgrades are a
 # deliberate edit to the imager resource's constraint.
 
 resources:
@@ -23,7 +24,20 @@ resources:
       uri: git@github.com:shortrib-labs/talos-image.git
       branch: main
       private_key: ((github_deploy_key))
-      ignore_paths: [docs/, README.md]
+      ignore_paths: [docs/, README.md, CLAUDE.md]
+
+  # The same repo, narrowed to what shapes the image, so pipeline-only and
+  # docs commits don't rebuild it. set-pipeline still watches all of
+  # source; a commit that changes both the pipeline and an image input may
+  # build once before the pipeline it defines is applied.
+  - name: image-source
+    type: git
+    icon: github
+    source:
+      uri: git@github.com:shortrib-labs/talos-image.git
+      branch: main
+      private_key: ((github_deploy_key))
+      paths: [profiles/, extensions/, ci/tasks/, ci/scripts/]
 
   - name: imager
     type: registry-image
@@ -43,7 +57,9 @@ resources:
       # The repo also publishes its Helm chart as chart-v* releases, which
       # carry no binary; the newest release is often one of those. Only
       # vX.Y.Z releases ship harbor-credential-provider-linux-amd64.
-      tag_filter: ^v([0-9]+\.[0-9]+\.[0-9]+)$
+      # Held to 0.x, so a 1.0 with breaking changes is a deliberate edit
+      # here rather than an automatic build.
+      tag_filter: ^v(0\.[0-9]+\.[0-9]+)$
 
   - name: busybox
     type: registry-image
@@ -65,8 +81,8 @@ jobs:
     plan:
       - in_parallel:
           - get: source
+            resource: image-source
             trigger: true
-            passed: [set-pipeline]
           - get: imager
             trigger: true
           - get: plugin

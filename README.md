@@ -11,8 +11,10 @@ kubelet credential provider that lets pods pull from `registry.shortrib.dev`
 as their own ServiceAccount.
 
 - `ci/pipeline.yml`: the `talos-image` pipeline. A new Talos v1.13 release, a
-  new plugin release or a change here builds a new image and uploads it to
-  Prism as `talos-<version>-iscsi-spin-gvisor-hcp-v<plugin>-openstack.raw`.
+  new 0.x plugin release, or a change to what goes into the image builds a
+  new image and uploads it to Prism as
+  `talos-<version>-iscsi-spin-gvisor-hcp-v<plugin>-openstack.raw`. See
+  `CLAUDE.md` for how that name is kept honest.
 - `ci/tasks/`, `ci/scripts/`: its tasks. Every task runs unprivileged.
 - `profiles/openstack-amd64-hcp.yaml.tmpl`: the imager profile.
   `render-profile` fills in the Talos version and resolves each extension in
