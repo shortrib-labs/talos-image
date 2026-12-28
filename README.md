@@ -10,7 +10,7 @@ plus our own system extension, `harbor-credential-provider`. That's the
 kubelet credential provider that lets pods pull from `registry.shortrib.dev`
 as their own ServiceAccount.
 
-- `ci/pipeline.yml`: the `talos-image` pipeline. A new Talos v1.13 release, a
+- `ci/pipeline.yml`: the `talos-image` pipeline. A new Talos v1.14 release, a
   new 0.x plugin release, or a change to what goes into the image builds a
   new image and uploads it to Prism as
   `talos-<version>-iscsi-spin-gvisor-hcp-v<plugin>-openstack.raw`. See

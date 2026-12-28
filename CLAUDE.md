@@ -34,8 +34,8 @@ old image so the upload goes through. Clusters may still be booting it.
 
 ## Working here
 
-- Changes land by PR on `main`. The pipeline's `set-pipeline` job applies
-  `ci/pipeline.yml` from `main` itself; only the very first `set-pipeline`
+- Changes land by PR on `main`. The pipeline's `update-pipeline` job applies
+  `ci/pipeline.yml` from `main` itself; only the very first `fly set-pipeline`
   was by hand.
 - The pipeline belongs to Concourse's `platform` team. Its secrets are in
   Vault under `concourse/platform/talos-image`.
