@@ -1,0 +1,12 @@
+version: v1alpha1
+metadata:
+  name: harbor-credential-provider
+  version: v0.3.0
+  author: Shortrib Labs
+  description: |
+    Kubelet image credential provider from
+    github.com/container-registry/harbor-workload-identity-federation,
+    installed at /usr/local/lib/kubelet/credentialproviders.
+  compatibility:
+    talos:
+      version: ">= v1.13.0"

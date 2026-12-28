@@ -1,0 +1,43 @@
+# Runs Talos's imager against a profile from this repo.
+#
+# The imager image has no shell, and Concourse can't feed a task stdin, so a
+# static busybox comes in as the `tools` input to pipe the profile in.
+#
+#   fly -t shortrib execute -c tasks/imager.yml \
+#     -i source=. -i tools=<dir with static busybox> -o out=./out \
+#     [--privileged]   # needed for disk images, not for installers
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: ghcr.io/siderolabs/imager
+    tag: v1.13.7
+  version:
+    digest: sha256:bfdeb23e5f66cbc48bbfdf6141d89a418f49d057c39c8d15a7bd737f074545bb
+
+inputs:
+  - name: source
+  - name: tools
+  - name: extensions
+    optional: true
+
+outputs:
+  - name: out
+
+params:
+  PROFILE: profiles/installer-amd64.yaml
+
+run:
+  path: tools/busybox
+  args:
+    - sh
+    - -euc
+    - |
+      bb=$PWD/tools/busybox
+      echo "--- /dev as the task sees it"
+      $bb ls -l /dev | $bb grep -E 'loop|mapper' || echo "(no loop devices)"
+      echo "--- imager $PROFILE"
+      /bin/imager - --output "$PWD/out" < "source/$PROFILE"
+      echo "--- outputs"
+      $bb ls -l out

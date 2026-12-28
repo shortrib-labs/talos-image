@@ -1,0 +1,18 @@
+# Reproduces Image Factory schematic
+# 5f2e4b0680a33dadf087bb2e2466b4d9c1793f3eeaf55f7ff545fcec219a0c65
+# (talos-1.13.7-iscsi-spin-gvisor-openstack). Merged onto the imager's
+# built-in `openstack` profile, which defaults to dual-boot; the schematic
+# pins sd-boot.
+baseProfileName: openstack
+arch: amd64
+version: v1.13.7
+input:
+  systemExtensions:
+    # digests from ghcr.io/siderolabs/extensions:v1.13.7 image-digests
+    - imageRef: ghcr.io/siderolabs/gvisor:20260706.0@sha256:86073089497dcef0279479fbe1d94a24196fa23f0307d67dc8f8c93745448e52
+    - imageRef: ghcr.io/siderolabs/iscsi-tools:v0.2.0@sha256:eff58d8ba793011df676dc6ec245ac21dad1db442d7427243beb33b7ae0984e6
+    - imageRef: ghcr.io/siderolabs/spin:v0.25.1@sha256:f19bc44832f8aea2fd7f7eaff26bf1b503d2f5ab5a650f3dcccd2c98fdd774c4
+output:
+  kind: image
+  imageOptions:
+    bootloader: sd-boot
