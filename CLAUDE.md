@@ -10,7 +10,7 @@ Images land in Prism as
 `talos-1.13.14-iscsi-spin-gvisor-hcp-v0.3.0-openstack.raw`. Clusters refer to
 an image by this name, so it has to say what's in the image.
 
-`EXTENSIONS` is hard-coded in `ci/tasks/upload-to-prism.yml`. **Change it
+`EXTENSIONS` is hard-coded in `ci/tasks/describe-image.yml`. **Change it
 whenever the set of extensions in the image changes**: an entry added to or
 removed from `profiles/official-extensions`, or an extension of our own
 added under `extensions/`.
