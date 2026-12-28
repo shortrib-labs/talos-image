@@ -40,6 +40,10 @@ resources:
     source:
       owner: container-registry
       repository: harbor-workload-identity-federation
+      # The repo also publishes its Helm chart as chart-v* releases, which
+      # carry no binary; the newest release is often one of those. Only
+      # vX.Y.Z releases ship harbor-credential-provider-linux-amd64.
+      tag_filter: ^v([0-9]+\.[0-9]+\.[0-9]+)$
 
   - name: busybox
     type: registry-image
