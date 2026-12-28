@@ -9,12 +9,20 @@
 #                                        can create images
 #
 # After that first set-pipeline, the pipeline keeps itself current: the
-# set-pipeline job applies ci/pipeline.yml from main whenever it changes.
+# update-pipeline job applies ci/pipeline.yml from main whenever it changes.
 #
-# A new Talos v1.13 patch release, a new harbor-credential-provider 0.x
+# A new Talos v1.14 patch release, a new harbor-credential-provider 0.x
 # release, or a change to what goes into the image (image-source's paths)
 # builds a new image. Talos minor upgrades are a
 # deliberate edit to the imager resource's constraint.
+
+groups:
+  - name: image-build
+    jobs:
+      - build-disk-image
+  - name: maintenance
+    jobs:
+      - update-pipeline
 
 resources:
   - name: source
@@ -27,7 +35,7 @@ resources:
       ignore_paths: [docs/, README.md, CLAUDE.md]
 
   # The same repo, narrowed to what shapes the image, so pipeline-only and
-  # docs commits don't rebuild it. set-pipeline still watches all of
+  # docs commits don't rebuild it. update-pipeline still watches all of
   # source; a commit that changes both the pipeline and an image input may
   # build once before the pipeline it defines is applied.
   - name: image-source
@@ -45,7 +53,7 @@ resources:
     check_every: 1h
     source:
       repository: ghcr.io/siderolabs/imager
-      semver_constraint: ">= 1.13.0, < 1.14.0"
+      semver_constraint: ">= 1.14.0, < 1.15.0"
 
   - name: plugin
     type: github-release
@@ -69,7 +77,8 @@ resources:
       tag: 1.37.0-musl
 
 jobs:
-  - name: set-pipeline
+  - name: update-pipeline
+    old_name: set-pipeline
     plan:
       - get: source
         trigger: true
