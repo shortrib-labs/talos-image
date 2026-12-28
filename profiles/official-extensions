@@ -1,0 +1,7 @@
+# Official Talos system extensions in our disk image, one per line. The
+# pipeline resolves each to the digest listed for the Talos version being
+# built, from ghcr.io/siderolabs/extensions:<version>'s image-digests.
+# Matches Image Factory schematic 5f2e4b06... plus our own extension.
+siderolabs/gvisor
+siderolabs/iscsi-tools
+siderolabs/spin

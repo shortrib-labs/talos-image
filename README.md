@@ -1,29 +1,55 @@
 # talos-image
 
 Custom Talos images for the Shortrib lab, built with Talos's imager on
-Concourse (`concourse.shortrib.dev`).
+Concourse (`concourse.shortrib.dev`) and uploaded to Prism Central for CAPX
+to clone.
 
-- `profiles/`: imager profiles, layered on the imager's built-in profiles.
-- `tasks/imager.yml`: a Concourse task that runs the imager against one
-  profile. It runs unprivileged.
-- `extensions/`: our own system extensions. Today that's
-  `harbor-credential-provider`, the kubelet credential provider for zot pulls.
-- `docs/spike-imager-on-concourse.md`: the spike that showed this works, and
-  its caveats.
+The image is the one gerbil and opossum boot (Image Factory schematic
+`5f2e4b06…`: gvisor, iscsi-tools and spin, sd-boot, `openstack` platform)
+plus our own system extension, `harbor-credential-provider`. That's the
+kubelet credential provider that lets pods pull from `registry.shortrib.dev`
+as their own ServiceAccount.
 
-## Running a build by hand
+- `ci/pipeline.yml`: the `talos-image` pipeline. A new Talos v1.13 release, a
+  new plugin release or a change here builds a new image and uploads it to
+  Prism as `talos-<version>-iscsi-spin-gvisor-hcp-v<plugin>-openstack.raw`.
+- `ci/tasks/`, `ci/scripts/`: its tasks. Every task runs unprivileged.
+- `profiles/openstack-amd64-hcp.yaml.tmpl`: the imager profile.
+  `render-profile` fills in the Talos version and resolves each extension in
+  `profiles/official-extensions` to the digest that version's extensions
+  catalog lists, so a Talos bump needs no hand-pinned digests.
+- `extensions/harbor-credential-provider/`: the extension's manifest and
+  build script. The build is reproducible: the same release always gives a
+  byte-identical tarball.
+- `docs/spike-imager-on-concourse.md`: the spike that showed this works.
+
+## Setting the pipeline
+
+The pipeline belongs to the `platform` team:
 
 ```sh
-# a static busybox: the imager image has no shell
-# (bin/busybox is a hard link to bin/[ in that image, so extract both)
-mkdir -p tools && crane export --platform linux/amd64 busybox:1.37.0-musl - \
-  | tar -x -C tools --strip-components=1 'bin/[' bin/busybox && rm 'tools/['
-
-# optional: our extension
-mkdir -p extensions-out
-extensions/harbor-credential-provider/build.sh extensions-out/harbor-credential-provider.tar
-
-PROFILE=profiles/openstack-amd64-hcp.yaml fly -t shortrib execute \
-  -c tasks/imager.yml -i source=. -i tools=tools \
-  -i extensions=extensions-out -o out=out
+fly -t shortrib-platform login -c https://concourse.shortrib.dev -n platform
+fly -t shortrib-platform set-pipeline -p talos-image -c ci/pipeline.yml
 ```
+
+It reads two secrets from Vault's `concourse` mount, under `platform/talos-image`
+(Concourse looks secrets up under the team's own path):
+
+| Path | Fields | What |
+|---|---|---|
+| `github_deploy_key` | `value` | Private half of this repo's read-only deploy key |
+| `prism` | `username`, `password` | A Prism Central user that can create images |
+
+## Running a task by hand
+
+Each task can run with `fly execute`. For example, the extension, from a
+release downloaded into `plugin/` (the binary, `SHA256SUMS` and a `version`
+file):
+
+```sh
+fly -t shortrib-platform execute -c ci/tasks/build-extension.yml \
+  -i source=. -i plugin=plugin -o extension=extension
+```
+
+`build.sh` also runs locally: `extensions/harbor-credential-provider/build.sh out.tar`
+downloads the release with `gh` when no release directory is given.

@@ -1,5 +1,10 @@
 # Spike: Talos imager on Concourse (2026-12-28)
 
+> The commands below use the spike's layout. Since then `tasks/imager.yml`
+> has become `ci/tasks/build-disk-image.yml`, and the hand-pinned
+> `profiles/openstack-amd64-hcp.yaml` has become a template the pipeline
+> renders per Talos version (`profiles/openstack-amd64-hcp.yaml.tmpl`). See the README.
+
 ## Answer
 
 **Yes, with caveats.** A Concourse task on `concourse.shortrib.dev` builds a

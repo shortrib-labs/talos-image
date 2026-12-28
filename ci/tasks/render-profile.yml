@@ -1,0 +1,29 @@
+# Renders the disk image's imager profile for the Talos version in
+# imager/tag, resolving each official extension's digest from that
+# version's extensions catalog. Pulls ghcr.io anonymously.
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: gcr.io/go-containerregistry/crane
+    tag: debug
+
+inputs:
+  - name: source
+  - name: imager
+
+outputs:
+  - name: profile
+
+run:
+  path: /busybox/sh
+  args:
+    - -c
+    - |
+      exec /busybox/sh source/ci/scripts/render-profile.sh \
+        source/profiles/openstack-amd64-hcp.yaml.tmpl \
+        source/profiles/official-extensions \
+        "$(cat imager/tag)" \
+        extension/harbor-credential-provider.tar \
+        profile/openstack-amd64-hcp.yaml

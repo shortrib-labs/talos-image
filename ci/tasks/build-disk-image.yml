@@ -1,0 +1,36 @@
+# Runs Talos's imager against a rendered profile. Unprivileged: the v1.13
+# imager builds disk images without loop devices (docs/spike-imager-on-concourse.md).
+#
+# The imager image has no shell, and Concourse can't feed a task stdin, so a
+# static busybox comes in as the `busybox` input to pipe the profile in. In
+# the pipeline the imager image comes from the `imager` resource (`image:`
+# on the step); image_resource below is for running it by hand:
+#
+#   fly -t shortrib execute -c ci/tasks/build-disk-image.yml \
+#     -i source=. -i busybox=<dir> -i profile=<dir> -i extension=<dir> \
+#     -o disk-image=./out
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: ghcr.io/siderolabs/imager
+    tag: v1.13.7
+
+inputs:
+  - name: source
+  - name: busybox
+  - name: profile
+  - name: extension
+
+outputs:
+  - name: disk-image
+
+params:
+  # Relative to the build directory.
+  PROFILE: profile/openstack-amd64-hcp.yaml
+
+run:
+  # run.path isn't param-expanded, hence the fixed location.
+  path: busybox/rootfs/bin/busybox
+  args: [sh, -eu, source/ci/scripts/build-disk-image.sh]
