@@ -8,6 +8,9 @@
 #   prism              (fields username, password)  Prism Central user that
 #                                        can create images
 #
+# After that first set-pipeline, the pipeline keeps itself current: the
+# set-pipeline job applies ci/pipeline.yml from main whenever it changes.
+#
 # A new Talos v1.13 patch release, a new harbor-credential-provider release,
 # or a change to this repo builds a new image. Talos minor upgrades are a
 # deliberate edit to the imager resource's constraint.
@@ -46,12 +49,20 @@ resources:
       tag: 1.37.0-musl
 
 jobs:
+  - name: set-pipeline
+    plan:
+      - get: source
+        trigger: true
+      - set_pipeline: self
+        file: source/ci/pipeline.yml
+
   - name: build-disk-image
     serial: true
     plan:
       - in_parallel:
           - get: source
             trigger: true
+            passed: [set-pipeline]
           - get: imager
             trigger: true
           - get: plugin
