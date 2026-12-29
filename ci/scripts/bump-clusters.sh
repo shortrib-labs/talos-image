@@ -6,14 +6,23 @@
 #
 # Each cluster's clusters/capybara/hosted-clusters/<cluster>/values.yaml
 # carries one TALOS_WORKER_IMAGE line; only its value changes. Writes into
-# <bump-dir>: changed (yes or no), clusters (the ones bumped, one per line)
-# and title, for the step that opens the PR.
+# <bump-dir>, for the steps that push and open the PR:
+#   changed   yes or no
+#   branches  a JSON list of branches to push: ["$BRANCH"], or [] when
+#             nothing changed, so the pipeline's across step pushes nothing
+#   clusters  the clusters bumped, one per line
+#   title     the commit and PR title
+# Needs BRANCH in the environment.
 set -eu
 
 repo=$1
 image=$2
 out=$3
 
+: "${BRANCH:?BRANCH is required}"
+case "$BRANCH" in
+  *[!a-z0-9/._-]*|'') echo "unexpected branch name: ${BRANCH}" >&2; exit 1 ;;
+esac
 case "$image" in
   *[!a-z0-9.-]*|'') echo "unexpected image name: ${image}" >&2; exit 1 ;;
 esac
@@ -34,10 +43,12 @@ echo "$title" > "$out/title"
 if [ ! -s "$out/clusters" ]; then
   echo "every cluster already boots its workers from ${image}"
   echo no > "$out/changed"
+  echo '[]' > "$out/branches"
   exit 0
 fi
 
 echo yes > "$out/changed"
+printf '["%s"]\n' "$BRANCH" > "$out/branches"
 git -C "$repo" config user.name "talos-image pipeline"
 git -C "$repo" config user.email "concourse@shortrib.dev"
 git -C "$repo" commit -q -a -m "$title" -m "Bumped by Concourse (platform/talos-image) after the image landed in Prism."
