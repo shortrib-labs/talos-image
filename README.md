@@ -39,8 +39,8 @@ as their own ServiceAccount.
 The pipeline belongs to the `platform` team:
 
 ```sh
-fly -t shortrib-platform login -c https://concourse.shortrib.dev -n platform
-fly -t shortrib-platform set-pipeline -p talos-image -c ci/pipeline.yml
+fly -t platform login -c https://concourse.shortrib.dev -n platform
+fly -t platform set-pipeline -p talos-image -c ci/pipeline.yml
 ```
 
 It reads two secrets from Vault's `concourse` mount, under `platform/talos-image`
@@ -59,7 +59,7 @@ release downloaded into `plugin/` (the binary, `SHA256SUMS` and a `version`
 file):
 
 ```sh
-fly -t shortrib-platform execute -c ci/tasks/build-extension.yml \
+fly -t platform execute -c ci/tasks/build-extension.yml \
   -i source=. -i plugin=plugin -o extension=extension
 ```
 
