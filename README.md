@@ -18,7 +18,8 @@ as their own ServiceAccount.
   then opens a PR on `lab.shortrib.net-clusters` (branch
   `bump/talos-worker-image`) setting each Talos cluster's
   `TALOS_WORKER_IMAGE` to the new image, or rewrites the one already open.
-  Merging it replaces no nodes: the workers roll out OnDelete.
+  Merging it is the rollout for clusters on straight rolls (gerbil replaces
+  its workers); clusters on OnDelete (opossum) only get a new template.
 - `ci/tasks/`, `ci/scripts/`: its tasks. Every task runs unprivileged.
   Uploads go through the `nutanix-image` resource type
   (`shortrib-labs/nutanix-image-resource`), pulled from

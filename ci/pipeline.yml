@@ -21,8 +21,9 @@
 # deliberate edit to the imager resource's constraint.
 #
 # Each new image then gets a PR on lab.shortrib.net-clusters pointing the
-# Talos clusters' workers at it (update-clusters). Merging it rolls nothing:
-# the workers roll out OnDelete.
+# Talos clusters' workers at it (update-clusters). Merging it rolls the
+# workers of clusters on straight rolls (gerbil); OnDelete clusters (opossum)
+# move only as their workers are deleted.
 
 groups:
   - name: image-build

@@ -31,8 +31,10 @@ trap 'rm -f "$body"' EXIT
   echo
   sed 's/^/- /' "$bump/clusters"
   echo
-  echo "The MachineDeployments roll out OnDelete, so merging replaces no nodes."
-  echo "Each worker moves to the new image when it is deleted."
+  echo "Each worker template is named after its image, so merging creates new"
+  echo "templates. A cluster on straight rolls (gerbil) then replaces its workers"
+  echo "right away; one on OnDelete (opossum) moves each worker when it is deleted."
+  echo "Merging is the rollout: check the image boots before you merge."
   echo
   echo "Opened by Concourse (\`platform/talos-image\`, job \`update-clusters\`). A newer image"
   echo "rewrites this PR rather than opening another."
