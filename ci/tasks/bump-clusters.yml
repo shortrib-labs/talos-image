@@ -17,6 +17,9 @@ outputs:
   - name: clusters
   - name: bump
 
+params:
+  BRANCH:
+
 run:
   path: sh
   args:

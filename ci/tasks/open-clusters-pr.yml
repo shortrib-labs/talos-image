@@ -16,7 +16,7 @@ inputs:
 params:
   GH_TOKEN:
   REPO: shortrib-labs/lab.shortrib.net-clusters
-  BRANCH: bump/talos-worker-image
+  BRANCH:
 
 run:
   path: sh

@@ -195,13 +195,27 @@ jobs:
           - get: source
       - task: bump-clusters
         file: source/ci/tasks/bump-clusters.yml
-      - put: clusters
-        no_get: true
         params:
-          repository: clusters
-          branch: bump/talos-worker-image
-          force: true
-      - task: open-clusters-pr
-        file: source/ci/tasks/open-clusters-pr.yml
-        params:
-          GH_TOKEN: ((clusters_github_token))
+          BRANCH: bump/talos-worker-image
+      # bump/branches lists the branch to push, or nothing when every
+      # cluster already boots the image. Concourse has no conditional step,
+      # so across over that list stands in for one: an empty list skips
+      # the push and the PR rather than force-pushing main to the branch.
+      - load_var: branches
+        file: bump/branches
+        format: json
+      - across:
+          - var: branch
+            values: ((.:branches))
+        do:
+          - put: clusters
+            no_get: true
+            params:
+              repository: clusters
+              branch: ((.:branch))
+              force: true
+          - task: open-clusters-pr
+            file: source/ci/tasks/open-clusters-pr.yml
+            params:
+              GH_TOKEN: ((clusters_github_token))
+              BRANCH: ((.:branch))
