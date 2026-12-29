@@ -20,16 +20,13 @@ name=$(cat "$image/name")
 body=$(mktemp)
 trap 'rm -f "$body"' EXIT
 {
-  echo "A new Talos worker image is in Prism, built by the talos-image pipeline:"
+  echo "TL;DR"
+  echo "-----"
+  echo "Puts the Talos workers on \`${name}\`, the newest image the talos-image pipeline put in Prism."
   echo
-  echo "- **Image:** \`${name}\`"
-  echo "- **Prism UUID:** \`$(cat "$image/uuid")\`"
-  echo "- **Content hash:** \`$(cat "$image/content")\`"
-  echo "- **Description:** $(cat "$image/description" | sed 's/ content: [^ ]*$//')"
-  echo
-  echo "This sets \`TALOS_WORKER_IMAGE\` for:"
-  echo
-  sed 's/^/- /' "$bump/clusters"
+  echo "Details"
+  echo "-------"
+  echo "Sets \`TALOS_WORKER_IMAGE\` for $(paste -sd, "$bump/clusters" | sed 's/,/, /g'). The image is Prism UUID \`$(cat "$image/uuid")\` with content hash \`$(cat "$image/content")\`: $(sed 's/ content: [^ ]*$//' "$image/description")"
   echo
   echo "Each worker template is named after its image, so merging creates new"
   echo "templates. A cluster on straight rolls (gerbil) then replaces its workers"
@@ -37,7 +34,7 @@ trap 'rm -f "$body"' EXIT
   echo "Merging is the rollout: check the image boots before you merge."
   echo
   echo "Opened by Concourse (\`platform/talos-image\`, job \`update-clusters\`). A newer image"
-  echo "rewrites this PR rather than opening another."
+  echo "rewrites this pull request rather than opening another."
 } > "$body"
 
 existing=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
