@@ -1,0 +1,27 @@
+# Opens the clusters repo's PR for a worker image bump, or updates the one
+# already open. See ci/scripts/open-clusters-pr.sh.
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: alpine
+    tag: "3"
+
+inputs:
+  - name: source
+  - name: bump
+  - name: talos-worker-image
+
+params:
+  GH_TOKEN:
+  REPO: shortrib-labs/lab.shortrib.net-clusters
+  BRANCH: bump/talos-worker-image
+
+run:
+  path: sh
+  args:
+    - -euc
+    - |
+      apk add --no-cache --quiet github-cli
+      source/ci/scripts/open-clusters-pr.sh bump talos-worker-image

@@ -14,7 +14,11 @@ as their own ServiceAccount.
   new 0.x plugin release, or a change to what goes into the image builds a
   new image and uploads it to Prism as
   `talos-<version>-iscsi-spin-gvisor-hcp-v<plugin>-openstack.raw`. See
-  `CLAUDE.md` for how that name is kept honest.
+  `CLAUDE.md` for how that name is kept honest. Its `update-clusters` job
+  then opens a PR on `lab.shortrib.net-clusters` (branch
+  `bump/talos-worker-image`) setting each Talos cluster's
+  `TALOS_WORKER_IMAGE` to the new image, or rewrites the one already open.
+  Merging it replaces no nodes: the workers roll out OnDelete.
 - `ci/tasks/`, `ci/scripts/`: its tasks. Every task runs unprivileged.
   Uploads go through the `nutanix-image` resource type
   (`shortrib-labs/nutanix-image-resource`), pulled from
@@ -45,6 +49,7 @@ It reads two secrets from Vault's `concourse` mount, under `platform/talos-image
 |---|---|---|
 | `github_deploy_key` | `value` | Private half of this repo's read-only deploy key |
 | `prism` | `username`, `password` | A Prism Central user that can list, create and upload images, and view clusters |
+| `clusters_github_token` | `value` | Fine-grained GitHub token for `shortrib-labs/lab.shortrib.net-clusters` only, with read and write on contents and pull requests |
 
 ## Running a task by hand
 
