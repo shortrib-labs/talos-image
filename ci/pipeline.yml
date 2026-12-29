@@ -7,6 +7,10 @@
 #   github_deploy_key  (field value)     read-only deploy key for this repo
 #   prism              (fields username, password)  Prism Central user that
 #                                        can create images
+#   clusters_github_token  (field value)  fine-grained GitHub token for
+#                                        shortrib-labs/lab.shortrib.net-clusters
+#                                        only: contents and pull requests,
+#                                        read and write
 #
 # After that first set-pipeline, the pipeline keeps itself current: the
 # update-pipeline job applies ci/pipeline.yml from main whenever it changes.
@@ -15,11 +19,17 @@
 # release, or a change to what goes into the image (image-source's paths)
 # builds a new image. Talos minor upgrades are a
 # deliberate edit to the imager resource's constraint.
+#
+# Each new image then gets a PR on lab.shortrib.net-clusters pointing the
+# Talos clusters' workers at it (update-clusters). Merging it rolls the
+# workers of clusters on straight rolls (gerbil); OnDelete clusters (opossum)
+# move only as their workers are deleted.
 
 groups:
   - name: image-build
     jobs:
       - build-disk-image
+      - update-clusters
   - name: maintenance
     jobs:
       - update-pipeline
@@ -67,6 +77,12 @@ resources:
       branch: main
       private_key: ((github_deploy_key))
       paths: [profiles/, extensions/, ci/tasks/, ci/scripts/]
+      # update-clusters' own tasks don't shape the image.
+      ignore_paths:
+        - ci/tasks/bump-clusters.yml
+        - ci/tasks/open-clusters-pr.yml
+        - ci/scripts/bump-clusters.sh
+        - ci/scripts/open-clusters-pr.sh
 
   - name: imager
     type: registry-image
@@ -104,6 +120,17 @@ resources:
       cluster: homelab
       name_regex: ^talos-.+-hcp-v[0-9]+\.[0-9]+\.[0-9]+-openstack\.raw$
       insecure: true
+
+  # Where the clusters say which image their workers boot. update-clusters
+  # pushes its bump to a branch of its own, never to main.
+  - name: clusters
+    type: git
+    icon: github
+    source:
+      uri: https://github.com/shortrib-labs/lab.shortrib.net-clusters.git
+      branch: main
+      username: x-access-token
+      password: ((clusters_github_token))
 
   - name: busybox
     type: registry-image
@@ -152,3 +179,29 @@ jobs:
           name_file: image-info/name
           content_file: image-info/content
           description_file: image-info/description
+
+  # Opens (or refreshes) a PR on the clusters repo moving every Talos
+  # cluster's workers to the image build-disk-image just uploaded. The
+  # clusters get is a fresh main, not a trigger: a change there doesn't
+  # need a new bump.
+  - name: update-clusters
+    serial: true
+    plan:
+      - in_parallel:
+          - get: talos-worker-image
+            trigger: true
+            passed: [build-disk-image]
+          - get: clusters
+          - get: source
+      - task: bump-clusters
+        file: source/ci/tasks/bump-clusters.yml
+      - put: clusters
+        no_get: true
+        params:
+          repository: clusters
+          branch: bump/talos-worker-image
+          force: true
+      - task: open-clusters-pr
+        file: source/ci/tasks/open-clusters-pr.yml
+        params:
+          GH_TOKEN: ((clusters_github_token))

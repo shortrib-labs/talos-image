@@ -1,0 +1,24 @@
+# Points the Talos clusters' workers at the image talos-worker-image holds,
+# committing the change in the clusters output for the put that follows.
+# See ci/scripts/bump-clusters.sh.
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: alpine/git
+
+inputs:
+  - name: source
+  - name: clusters
+  - name: talos-worker-image
+
+outputs:
+  - name: clusters
+  - name: bump
+
+run:
+  path: sh
+  args:
+    - -euc
+    - source/ci/scripts/bump-clusters.sh clusters "$(cat talos-worker-image/name)" bump
