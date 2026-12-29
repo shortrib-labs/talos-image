@@ -4,3 +4,4 @@ extensions-out/
 *.raw
 *.raw.zst
 *.tar
+.worktrees/

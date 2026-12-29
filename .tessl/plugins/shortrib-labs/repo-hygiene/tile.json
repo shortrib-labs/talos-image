@@ -1,0 +1,26 @@
+{
+  "name": "shortrib-labs/repo-hygiene",
+  "version": "0.2.0",
+  "summary": "Git, pull request, and working conventions shared by every Shortrib Labs and crdant repository, with a hook that enforces the git rules.",
+  "private": true,
+  "repository": "https://github.com/shortrib-labs/agent-plugins",
+  "skills": {
+    "repo-setup": {
+      "path": "skills/repo-setup/SKILL.md"
+    },
+    "writing-pull-requests": {
+      "path": "skills/writing-pull-requests/SKILL.md"
+    }
+  },
+  "rules": {
+    "git-workflow": {
+      "rules": "rules/git-workflow.md"
+    },
+    "pull-requests": {
+      "rules": "rules/pull-requests.md"
+    },
+    "working-agreements": {
+      "rules": "rules/working-agreements.md"
+    }
+  }
+}
