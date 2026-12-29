@@ -1,5 +1,5 @@
 {
-  "name": "homelab-platform/adopts-tessl",
+  "name": "homelab-platform/talos-image",
   "mode": "vendored",
   "dependencies": {
     "shortrib-labs/repo-hygiene": {
