@@ -46,7 +46,10 @@ echo "tar: $(tar --version | head -n1)"
 
 # The signing key can be an SSH private key or an armored PGP private key,
 # given as-is, with literal \n escapes, with CRLF line endings, with its
-# newlines flattened to spaces, or base64-encoded.
+# newlines flattened to spaces, or base64-encoded. Flattened PGP armor loses
+# its header lines (Version:, Comment:), which GnuPG doesn't need; they are
+# found only when each newline became one space, so the blank line after them
+# shows as two.
 #
 # GitHub marks a commit verified only when the committer's email belongs to
 # the account that holds the key. Set GIT_SIGNING_NAME and GIT_SIGNING_EMAIL
@@ -60,12 +63,26 @@ setup_commit_signing() {
     key="$(printf '%s' "$key" | base64 -d 2>/dev/null || true)"
   fi
   key="${key//$'\r'/}"
+  # A trailing newline from an editor or echo isn't part of the key.
+  while [[ "$key" == *$'\n' ]]; do
+    key="${key%$'\n'}"
+  done
   if [[ "$key" != *$'\n'* ]]; then
     key="$(printf '%b' "$key")"
   fi
   # Secret stores often flatten newlines to spaces; rebuild the lines.
-  if [[ "$key" != *$'\n'* && "$key" =~ ^\ *(-----BEGIN\ [A-Z\ ]+-----)\ *(.*[^\ ])\ *(-----END\ [A-Z\ ]+-----)\ *$ ]]; then
-    key="${BASH_REMATCH[1]}"$'\n'"${BASH_REMATCH[2]// /$'\n'}"$'\n'"${BASH_REMATCH[3]}"
+  if [[ "$key" != *$'\n'* && "$key" =~ ^\ *(-----BEGIN\ [A-Z\ ]+-----)(.*)(-----END\ [A-Z\ ]+-----)\ *$ ]]; then
+    local begin="${BASH_REMATCH[1]}" body="${BASH_REMATCH[2]}" end="${BASH_REMATCH[3]}"
+    if [[ "$begin" == *PGP* ]]; then
+      # Drop the armor headers, which end at the first blank line.
+      if [[ "$body" == ?*"  "* ]]; then
+        body="${body#*"  "}"
+      fi
+      begin+=$'\n'
+    fi
+    body="${body#"${body%%[! ]*}"}"
+    body="${body%"${body##*[! ]}"}"
+    key="$begin"$'\n'"${body// /$'\n'}"$'\n'"$end"
   fi
   local key_lines
   key_lines="$(printf '%s\n' "$key" | wc -l | tr -d ' ')"
@@ -85,9 +102,15 @@ setup_commit_signing() {
       ;;
     *"-----BEGIN PGP PRIVATE KEY BLOCK-----"*)
       echo "Configuring PGP commit signing"
-      printf '%s\n' "$key" | gpg --batch --import 2>/dev/null
+      # Take the fingerprint from this key, not the keyring, which can still
+      # hold a key from an earlier run.
       local fingerprint
-      fingerprint="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')"
+      fingerprint="$(printf '%s\n' "$key" | gpg --batch --with-colons --import-options show-only --import 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')"
+      if [[ -z "$fingerprint" ]]; then
+        echo "Could not read GIT_SIGNING_KEY ($key_lines lines after decoding)" >&2
+        exit 1
+      fi
+      printf '%s\n' "$key" | gpg --batch --import 2>/dev/null
       git config --global gpg.format openpgp
       git config --global user.signingkey "$fingerprint"
       ;;
