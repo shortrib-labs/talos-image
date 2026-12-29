@@ -13,7 +13,3 @@ This file is updated when running `tessl install`. If a linked file is missing, 
 ## shortrib-labs/repo-hygiene — working-agreements
 
 @plugins/shortrib-labs/repo-hygiene/rules/working-agreements.md [working-agreements](plugins/shortrib-labs/repo-hygiene/rules/working-agreements.md)
-
-## tessl/skill-guard — skill-guard
-
-@plugins/tessl/skill-guard/rules/skill-guard.md [skill-guard](plugins/tessl/skill-guard/rules/skill-guard.md)
