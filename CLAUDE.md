@@ -44,3 +44,5 @@ old image so the upload goes through. Clusters may still be booting it.
 - Extension builds are reproducible: the same release gives a
   byte-identical tarball. Keep it that way (fixed owner, mode, mtime and
   file order in `extensions/*/build.sh`); the content hash depends on it.
+
+@AGENTS.md

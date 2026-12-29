@@ -1,0 +1,33 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR}\" && tessl hook run --plugin-path=\"${CLAUDE_PROJECT_DIR}/.tessl/plugins/shortrib-labs/repo-hygiene\" --event=\"PreToolUse\" --agent=claude-code --schema-version=1 --matcher=\"Bash|exec_command|run_shell_command|shell\""
+          }
+        ],
+        "matcher": "Bash|exec_command|run_shell_command|shell"
+      }
+    ]
+  },
+  "tessl": {
+    "hooks": {
+      "shortrib-labs/repo-hygiene": [
+        {
+          "nativeEvent": "PreToolUse",
+          "hookEntry": {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "cd \"${CLAUDE_PROJECT_DIR}\" && tessl hook run --plugin-path=\"${CLAUDE_PROJECT_DIR}/.tessl/plugins/shortrib-labs/repo-hygiene\" --event=\"PreToolUse\" --agent=claude-code --schema-version=1 --matcher=\"Bash|exec_command|run_shell_command|shell\""
+              }
+            ],
+            "matcher": "Bash|exec_command|run_shell_command|shell"
+          }
+        }
+      ]
+    }
+  }
+}
