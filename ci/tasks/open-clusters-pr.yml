@@ -23,5 +23,5 @@ run:
   args:
     - -euc
     - |
-      apk add --no-cache --quiet github-cli
+      apk add --no-cache --quiet --no-progress github-cli
       source/ci/scripts/open-clusters-pr.sh bump talos-worker-image

@@ -1,6 +1,6 @@
 # Builds the Talos disk image our CAPX clusters boot, and uploads it to Prism.
 #
-#   fly -t shortrib-platform set-pipeline -p talos-image -c ci/pipeline.yml
+#   fly -t platform set-pipeline -p talos-image -c ci/pipeline.yml
 #
 # It runs under the platform team. Secrets come from Vault's concourse
 # mount, under platform/talos-image:
