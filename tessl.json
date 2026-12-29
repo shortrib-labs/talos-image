@@ -1,9 +1,12 @@
 {
-  "name": "adopts-tessl",
+  "name": "homelab-platform/adopts-tessl",
   "mode": "vendored",
   "dependencies": {
     "shortrib-labs/repo-hygiene": {
       "version": "0.2.0"
+    },
+    "tessl/factory-setup": {
+      "version": "1.0.18"
     }
   },
   "agents": [
