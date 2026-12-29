@@ -1,0 +1,37 @@
+# Tessl Code Review profile for this repository.
+#
+# Keeps the six default lenses and their routing (plugin content, other
+# Markdown, everything else), and skips the Tessl-provided plugins vendored
+# under .tessl/plugins/tessl/: they are Tessl's code, updated by
+# `tessl install`, not ours to fix.
+schemaVersion: 1
+ignore:
+  - .tessl/plugins/tessl/**
+lenses:
+  - ref: tessl/code-review@0.5.2#review-plugin-content
+    globs:
+      - .tessl/plugins/**
+  - ref: tessl/code-review@0.5.2#review-markdown
+    globs:
+      - '**/*.md'
+      - '!.tessl/plugins/**'
+  - ref: tessl/code-review@0.5.2#review-correctness-and-data-integrity
+    globs:
+      - '**'
+      - '!**/*.md'
+      - '!.tessl/plugins/**'
+  - ref: tessl/code-review@0.5.2#review-maintainability-and-code-quality
+    globs:
+      - '**'
+      - '!**/*.md'
+      - '!.tessl/plugins/**'
+  - ref: tessl/code-review@0.5.2#review-scale-and-resilience
+    globs:
+      - '**'
+      - '!**/*.md'
+      - '!.tessl/plugins/**'
+  - ref: tessl/code-review@0.5.2#review-security-and-privacy
+    globs:
+      - '**'
+      - '!**/*.md'
+      - '!.tessl/plugins/**'
