@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Run by ci/tasks/build-disk-image.yml under busybox sh: the imager image
 # has no shell of its own.
 bb=$PWD/busybox/rootfs/bin/busybox
