@@ -8,6 +8,10 @@
 # CLAUDE.md for when and how to change it). The Talos and plugin versions
 # come from their resources.
 #
+# description names the official extensions in the order the rendered
+# profile lists them, then harbor-credential-provider, so it follows
+# profiles/official-extensions without an edit here.
+#
 # content is a hash of what went into the image: the rendered profile,
 # comments aside, and our extension tarball. The resource records it in the
 # image's Prism description. If an image of the same name is already in
@@ -47,5 +51,10 @@ run:
       { grep -v '^[[:space:]]*#' profile/openstack-amd64-hcp.yaml
         sha256sum < extension/harbor-credential-provider.tar
       } | sha256sum | cut -c1-16 > image-info/content
-      echo "Talos ${talos} (openstack, sd-boot) with gvisor, iscsi-tools, spin and harbor-credential-provider ${plugin}. Built by Concourse from shortrib-labs/talos-image." > image-info/description
+      # Official extensions as the rendered profile lists them, then ours:
+      # "a, b, c and harbor-credential-provider <plugin>".
+      with=$(sed -n 's|^[[:space:]]*- imageRef: ghcr\.io/siderolabs/\([^:@]*\)[:@].*|\1|p' profile/openstack-amd64-hcp.yaml \
+        | awk -v last="harbor-credential-provider ${plugin}" \
+            '{ s = s (NR > 1 ? ", " : "") $0 } END { print (NR ? s " and " : "") last }')
+      echo "Talos ${talos} (openstack, sd-boot) with ${with}. Built by Concourse from shortrib-labs/talos-image." > image-info/description
       for f in name content description; do printf '%s: %s\n' "$f" "$(cat image-info/$f)"; done
